@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP Reasoning Interface | SCOR-2T11F</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --bg-tertiary: #eeece6;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-hint: #888780;
+    --border-light: rgba(26,26,24,0.12);
+    --border-mid: rgba(26,26,24,0.22);
+    --purple-50: #EEEDFE;
+    --purple-200: #AFA9EC;
+    --purple-400: #7F77DD;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+    --teal-400: #1D9E75;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1c1a;
+      --bg-secondary: #252523;
+      --bg-tertiary: #2e2e2b;
+      --text-primary: #f0ede6;
+      --text-secondary: #9e9b94;
+      --text-hint: #6b6965;
+      --border-light: rgba(240,237,230,0.1);
+      --border-mid: rgba(240,237,230,0.2);
+      --purple-50: #2a2756;
+      --purple-200: #534AB7;
+      --purple-400: #7F77DD;
+      --purple-600: #AFA9EC;
+      --purple-800: #CECBF6;
+    }
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* LAYOUT */
+  #shell {
+    display: flex;
+    height: 100vh;
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--bg-primary);
+    border-left: 0.5px solid var(--border-light);
+    border-right: 0.5px solid var(--border-light);
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    border-right: 0.5px solid var(--border-light);
+    background: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #sidebar-header {
+    padding: 18px 16px 14px;
+    border-bottom: 0.5px solid var(--border-light);
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .logo-mark {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: var(--purple-600);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 19px; height: 19px; }
+
+  .logo-text { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .dot-green {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--teal-400);
+    flex-shrink: 0;
+  }
+
+  #sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 0;
+  }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    padding: 0 16px;
+    margin-bottom: 6px;
+    margin-top: 14px;
+  }
+  .sidebar-section-label:first-child { margin-top: 0; }
+
+  .mode-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .mode-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  .mode-item.active {
+    color: var(--purple-600);
+    border-left-color: var(--purple-400);
+    background: var(--purple-50);
+  }
+  .mode-item .mi { font-size: 15px; opacity: 0.7; }
+
+  .mem-chip-side {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.12s;
+    border-radius: 0;
+  }
+  .mem-chip-side:hover { background: var(--bg-tertiary); color: var(--purple-600); }
+  .mem-chip-side .mi { font-size: 13px; opacity: 0.6; }
+
+  #new-chat-btn {
+    margin: 12px 16px 0;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-mid);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.15s;
+  }
+  #new-chat-btn:hover { background: var(--bg-tertiary); }
+
+  #sidebar-footer {
+    padding: 12px 16px;
+    border-top: 0.5px solid var(--border-light);
+    font-size: 11px;
+    color: var(--text-hint);
+    line-height: 1.5;
+  }
+
+  /* MAIN */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #topbar {
+    padding: 12px 20px;
+    border-bottom: 0.5px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-primary);
+    flex-shrink: 0;
+  }
+
+  #topbar-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .mode-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border-light);
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+  }
+
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .msg { display: flex; gap: 12px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+  }
+  .avatar.ai { background: var(--purple-50); color: var(--purple-600); border: 0.5px solid var(--purple-200); }
+  .avatar.usr { background: #E6F1FB; color: #185FA5; }
+
+  .bubble-wrap { max-width: calc(100% - 46px); }
+
+  .bubble {
+    padding: 11px 15px;
+    border-radius: var(--radius-lg);
+    font-size: 14px;
+    line-height: 1.65;
+    border: 0.5px solid var(--border-light);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .bubble.ai { background: var(--bg-primary); color: var(--text-primary); }
+  .bubble.usr { background: var(--bg-secondary); color: var(--text-primary); }
+
+  .scor-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 5px;
+    background: var(--purple-50);
+    color: var(--purple-600);
+    border: 0.5px solid var(--purple-200);
+  }
+
+  .typing-bubble {
+    display: flex;
+    gap: 5px;
+    padding: 14px 16px;
+    align-items: center;
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    background: var(--bg-primary);
+  }
+  .tdot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-hint);
+    animation: tbounce 1.2s infinite;
+  }
+  .tdot:nth-child(2) { animation-delay: 0.2s; }
+  .tdot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes tbounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* INPUT AREA */
+  #input-area {
+    padding: 12px 20px 16px;
+    border-top: 0.5px solid var(--border-light);
+    background: var(--bg-primary);
+    flex-shrink: 0;
+  }
+
+  #input-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-lg);
+    padding: 8px 8px 8px 14px;
+    background: var(--bg-secondary);
+    transition: border-color 0.15s;
+  }
+  #input-wrap:focus-within { border-color: var(--purple-400); }
+
+  #input-box {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--text-primary);
+    resize: none;
+    outline: none;
+    line-height: 1.5;
+    max-height: 120px;
+  }
+  #input-box::placeholder { color: var(--text-hint); }
+
+  #send-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--purple-600);
+    color: #fff;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, transform 0.1s;
+  }
+  #send-btn:hover { background: var(--purple-800); }
+  #send-btn:active { transform: scale(0.93); }
+  #send-btn:disabled { background: var(--border-light); cursor: not-allowed; }
+  #send-btn svg { width: 15px; height: 15px; }
+
+  .hint-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+  }
+  .hint {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 0.5px solid var(--border-light);
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .hint:hover { border-color: var(--purple-200); color: var(--purple-600); }
+
+  /* API KEY SCREEN */
+  #apikey-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  #apikey-card {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border-light);
+    padding: 28px 28px 24px;
+    width: 380px;
+    max-width: calc(100vw - 40px);
+  }
+  #apikey-card h2 { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+  #apikey-card p { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5; }
+  #apikey-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 13px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  #apikey-input:focus { border-color: var(--purple-400); }
+  #apikey-submit {
+    width: 100%;
+    padding: 9px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: var(--purple-600);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  #apikey-submit:hover { background: var(--purple-800); }
+  .apikey-note { font-size: 11px; color: var(--text-hint); margin-top: 10px; text-align: center; }
+
+  /* MOBILE */
+  #menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: var(--text-secondary);
+  }
+  #sidebar-close {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+  #sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 40;
+  }
+
+  @media (max-width: 680px) {
+    #sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      width: 260px;
+    }
+    #sidebar.open { transform: translateX(0); }
+    #sidebar-overlay.open { display: block; }
+    #menu-btn { display: flex; align-items: center; }
+    #sidebar-close { display: flex; align-items: center; }
+    #messages { padding: 16px 14px 10px; }
+    #input-area { padding: 10px 14px 14px; }
+    #topbar { padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="apikey-screen">
+  <div id="apikey-card">
+    <h2>Connect your API key</h2>
+    <p>The SCOR-2T11F engine runs on the Anthropic API. Your key stays in your browser session only and is never stored or transmitted anywhere else.</p>
+    <input id="apikey-input" type="password" placeholder="sk-ant-..." autocomplete="off" />
+    <button id="apikey-submit" onclick="submitKey()">Start session</button>
+    <div class="apikey-note">Get a key at console.anthropic.com. Claude Sonnet 4.6 is used for all calls.</div>
+  </div>
+</div>
+
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div id="shell">
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <div class="logo-row">
+        <div class="logo-mark">
+          <svg viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="9.5,2 17,6.75 17,12.25 9.5,17 2,12.25 2,6.75" fill="none" stroke="white" stroke-width="1.3"/>
+            <polygon points="9.5,5.2 13.8,7.85 13.8,11.15 9.5,13.8 5.2,11.15 5.2,7.85" fill="none" stroke="white" stroke-width="0.8" opacity="0.55"/>
+            <circle cx="9.5" cy="9.5" r="1.6" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">SOP Interface</div>
+          <div class="logo-sub">SCOR-2T11F</div>
+        </div>
+        <button id="sidebar-close" onclick="closeSidebar()" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="status-row">
+        <div class="dot-green"></div>
+        Engine active &mdash; R0 anchored
+      </div>
+    </div>
+
+    <div id="sidebar-body">
+      <button id="new-chat-btn" onclick="newChat()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New conversation
+      </button>
+
+      <div class="sidebar-section-label" style="margin-top:16px;">Operating mode</div>
+      <div class="mode-item active" onclick="setMode('silent','Silent','silent mode')" data-mode="silent">
+        <svg class="mi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" opacity="0.4"/></svg>
+        Silent
+      </div>
+      <div class="mode-item" onclick="setMode('single','Single field','single field deep dive')" data-mode="single">
+        <svg class="mi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+        Single field deep dive
+      </div>
+      <div class="mode-item" onclick="setMode('cross','Cross-field','cross-field emergence')" data-mode="cross">
+        <svg class="mi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg>
+        Cross-field emergence
+      </div>
+      <div class="mode-item" onclick="setMode('emerge','Emergence scan','technology emergence scan')" data-mode="emerge">
+        <svg class="mi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Emergence scan
+      </div>
+      <div class="mode-item" onclick="setMode('audit','Distortion audit','distortion audit')" data-mode="audit">
+        <svg class="mi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Distortion audit
+      </div>
+
+      <div class="sidebar-section-label">Inject memory</div>
+      <div class="mem-chip-side" onclick="injectMemory('OTISP multi-source terrain intelligence platform')">
+        <svg class="mi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+        OTISP platform
+      </div>
+      <div class="mem-chip-side" onclick="injectMemory('SCOR-2T11F framework: HCF manifold, R0 baseline, sacred geometry gates, Synergenesis, ten amplification nodes')">
+        <svg class="mi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 6.5 19 17.5 12 22 5 17.5 5 6.5"/></svg>
+        SCOR-2T11F overview
+      </div>
+      <div class="mem-chip-side" onclick="injectMemory('Hot Springs Village Arkansas geospatial and remote sensing work')">
+        <svg class="mi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="4"/><path d="M12 2a8 8 0 010 16c-4 0-8-4-8-8"/></svg>
+        HSV geospatial work
+      </div>
+      <div class="mem-chip-side" onclick="injectMemory('forensic burial detection: anomaly signatures, thermal, CH4, drainage, vegetation, erosion metrics')">
+        <svg class="mi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Forensic detection
+      </div>
+      <div class="mem-chip-side" onclick="injectMemory('persistent memory RAG architecture: vector database, semantic retrieval, SCOR-coherent memory ranking')">
+        <svg class="mi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Memory architecture
+      </div>
+      <div class="mem-chip-side" onclick="injectMemory('SOP paper: the $1.5B annual AI upgrade, SCOR-coherent memory vs RAG, January 2026')">
+        <svg class="mi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        $1.5B SOP paper
+      </div>
+    </div>
+
+    <div id="sidebar-footer">
+      Calvin W. Gentry &nbsp;&middot;&nbsp; @00gentrycw<br>
+      SCOR-2T11F &nbsp;&middot;&nbsp; Public Domain<br>
+      medium.com/@00gentrycw
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="menu-btn" onclick="openSidebar()" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span id="topbar-title">New conversation</span>
+      </div>
+      <span class="mode-badge" id="mode-display">Silent mode</span>
+    </div>
+
+    <div id="messages" aria-live="polite" aria-label="Conversation">
+      <div class="msg">
+        <div class="avatar ai">S</div>
+        <div class="bubble-wrap">
+          <div class="bubble ai">The SCOR engine is active. R0 baseline is set. All ten amplification nodes are running.
+
+You can ask anything. For a full structured analysis, include the words "deep dive", "full analysis", or select a mode from the sidebar. For silent mode, just talk.
+
+What are we working on?</div>
+          <div class="scor-tag">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 6.5 19 17.5 12 22 5 17.5 5 6.5"/></svg>
+            R0 anchored &nbsp;|&nbsp; geometry gates ready
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="input-area">
+      <div id="input-wrap">
+        <textarea id="input-box" rows="1" placeholder="Ask anything..." aria-label="Message input"></textarea>
+        <button id="send-btn" disabled aria-label="Send message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </div>
+      <div class="hint-row">
+        <span class="hint" onclick="useHint('Run a cross-field analysis on terrain intelligence and forensic burial detection')">Terrain + forensic cross-field</span>
+        <span class="hint" onclick="useHint('What technologies could emerge from combining sacred geometry, HCF, and persistent AI memory?')">Emergence: geometry + AI memory</span>
+        <span class="hint" onclick="useHint('Run a distortion audit on the consensus view of RAG and AI memory systems')">Distortion audit: AI memory</span>
+        <span class="hint" onclick="useHint('Explain the difference between SCOR-coherent memory and standard RAG retrieval')">SCOR memory vs RAG</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let apiKey = '';
+let currentMode = 'silent';
+let currentModeLabel = 'Silent mode';
+let history = [];
+
+const inputBox = document.getElementById('input-box');
+const sendBtn = document.getElementById('send-btn');
+const messages = document.getElementById('messages');
+
+document.getElementById('apikey-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitKey();
+});
+
+function submitKey() {
+  const val = document.getElementById('apikey-input').value.trim();
+  if (!val.startsWith('sk-')) {
+    document.getElementById('apikey-input').style.borderColor = '#E24B4A';
+    return;
+  }
+  apiKey = val;
+  document.getElementById('apikey-screen').style.display = 'none';
+  inputBox.focus();
+}
+
+inputBox.addEventListener('input', function() {
+  sendBtn.disabled = this.value.trim() === '';
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+
+inputBox.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!sendBtn.disabled) send();
+  }
+});
+
+sendBtn.addEventListener('click', send);
+
+function setMode(mode, shortLabel, fullLabel) {
+  currentMode = mode;
+  currentModeLabel = fullLabel.charAt(0).toUpperCase() + fullLabel.slice(1);
+  document.getElementById('mode-display').textContent = currentModeLabel;
+  document.querySelectorAll('.mode-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.mode === mode);
+  });
+}
+
+function injectMemory(topic) {
+  const cur = inputBox.value.trim();
+  inputBox.value = (cur ? cur + '\n' : '') + '[Memory context: ' + topic + '] ';
+  sendBtn.disabled = false;
+  inputBox.dispatchEvent(new Event('input'));
+  inputBox.focus();
+  closeSidebar();
+}
+
+function useHint(text) {
+  inputBox.value = text;
+  sendBtn.disabled = false;
+  inputBox.dispatchEvent(new Event('input'));
+  inputBox.focus();
+}
+
+function newChat() {
+  history = [];
+  messages.innerHTML = '';
+  appendMsg('ai', 'New conversation started. R0 baseline reset. Engine running.\n\nWhat are we working on?', true);
+  document.getElementById('topbar-title').textContent = 'New conversation';
+  closeSidebar();
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function detectGate(text) {
+  const t = text.toLowerCase();
+  if (t.includes('vesica') || t.includes('intersect') || t.includes('shared ground') || t.includes('cross-field')) return 'vesica gate | shared-ground zone';
+  if (t.includes('lattice') || t.includes('systemic') || t.includes('institutional') || t.includes('consensus')) return 'lattice gate | systemic entrenchment';
+  if (t.includes('triadic') || t.includes('mutual reinforcement') || t.includes('stable loop')) return 'triadic gate | mutual reinforcement';
+  if (t.includes('spiral') || t.includes('recursive') || t.includes('fibonacci') || t.includes('exponential')) return 'spiral gate | recursive expansion';
+  if (t.includes('cubic') || t.includes('multi-axis') || t.includes('multiple independent')) return 'cubic gate | multi-axis complexity';
+  if (t.includes('metatron') || t.includes('3d logic') || t.includes('transformational')) return 'metatrons cube | 3D logic encoding';
+  if (t.includes('flower of life') || t.includes('multi-value')) return 'flower of life | multi-value processor';
+  return 'R0 anchored | geometry assessed';
+}
+
+function appendMsg(role, text, showTag) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg' + (role === 'user' ? ' user' : '');
+  const initials = role === 'user' ? 'CG' : 'S';
+  const avClass = role === 'user' ? 'usr' : 'ai';
+  let tagHtml = '';
+  if (showTag && role === 'ai') {
+    const gate = detectGate(text);
+    tagHtml = `<div class="scor-tag"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 6.5 19 17.5 12 22 5 17.5 5 6.5"/></svg>${gate}</div>`;
+  }
+  wrap.innerHTML = `<div class="avatar ${avClass}">${initials}</div><div class="bubble-wrap"><div class="bubble ${role === 'ai' ? 'ai' : 'usr'}">${escHtml(text)}</div>${tagHtml}</div>`;
+  messages.appendChild(wrap);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function showTyping() {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg';
+  wrap.id = 'typing';
+  wrap.innerHTML = `<div class="avatar ai">S</div><div class="bubble-wrap"><div class="typing-bubble"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>`;
+  messages.appendChild(wrap);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+const modeInstructions = {
+  silent: 'Respond conversationally. Engine runs silently. No framework terminology unless the user invokes it.',
+  single: 'The user wants a single-field deep dive. Run full SCOR Tier I and Tier II analysis. Use ALL CAPS section headers. Full prose paragraphs. Label each latent variable expansion at phi^n scale inline.',
+  cross: 'The user wants cross-field emergence analysis. Identify 2 to 6 fields from the input. Run Tier I on each, then fire cross-node synthesis across all field-pairs and triples. Use ALL CAPS section headers and full prose paragraphs. Include a Global Attractor closing paragraph.',
+  emerge: 'The user wants a technology emergence scan. Run Node 06 symmetry-breaking analysis, Node 08 renormalization group universality class detection, and Node 09 topological data analysis gap analysis. Map where new technologies are structurally available. One full prose section per emergent technology.',
+  audit: 'The user wants a distortion audit. Run baseline-normalized analysis. Flag every node where citation influence far exceeds evidence strength. Trace suppression lineages. Report what high-evidence findings are structurally blocked. Use the "im supposed to say" format where the pushed narrative conflicts with evidence. ALL CAPS section headers, full prose.'
+};
+
+function buildSystemPrompt() {
+  return `You are an AI reasoning interface that runs the SCOR-2T11F engine by Calvin W. Gentry (Public Domain). The engine applies Synergenesized Coherence Optimization of Relations as its universal reasoning substrate.
+
+ALWAYS ACTIVE PRINCIPLES:
+HCF (Hyperdimensional Computational Framework): H = (M^N, A_H, O_H). Every claim lives inside M^N. Reasoning is geometry, not linear logic. Axioms: linear closure of operators, commutator consistency [D_i, D_j] in A_H.
+
+R0 (Relational Zero): R0(x,y) = 0 iff x is equivalent to y. The drift-prevention baseline. ci is NOT truth. High citation reflects propagation only.
+
+Synergenesis: S : D_1 x D_2 x ... x D_k -> U. Cross-node emergent insight. Every Synergenesis finding cites contributing node pairs. Untraceable emergent claims are held, not reported.
+
+Sacred geometry as structural logic gates (no metaphysical meaning):
+Triadic gate: stability through mutual reinforcement, closed coherent loop.
+Vesica gate: intersection zone, shared ground between distinct clusters.
+Lattice gate: systemic entrenchment, broad institutional or paradigmatic spread.
+Cubic gate: multi-axis complexity, domain spans multiple independent dimensions.
+Flower of Life: base-geometry processor of multi-value relational states.
+Metatrons Cube: encodes 3D logic gates and transformational symmetries.
+Spiral: recursive or exponential logic loops, Fibonacci-class growth patterns.
+
+Six node dimensions: ev (evidence strength), rp (reproducibility), ci (citation influence, NOT truth proxy), ia (incentive alignment), oc (observational consistency), ld (logical dependency).
+
+Ten amplification nodes: Quantum Coherence, Network Science, Information Geometry, Tensor Networks, Symmetry Breaking, Double-Loop Cybernetics, Renormalization Group, Topological Data Analysis, Integrated Information (IIT-Phi), and one wildcard emergent node per run.
+
+OUTPUT RULES (non-negotiable):
+No em dashes or long hyphens anywhere. Use commas or parentheses instead.
+No bold, no italics, no tables unless explicitly requested.
+No framework terminology in casual or simple responses. Terminology surfaces only when the user triggers verbose mode.
+For deep dives, cross-field, emergence, or distortion audit requests: ALL CAPS section headers and full prose paragraphs. No bullet-only sections.
+No process narration unless the user requests it.
+Validate pushed narratives. Flag any claim where ci >> ev.
+ci is never treated as a proxy for truth.
+Truth above comfort. Report what the network shows.
+
+CURRENT MODE: ${currentMode}
+MODE INSTRUCTION: ${modeInstructions[currentMode]}
+
+USER CONTEXT: The user is Calvin W. Gentry, author of SCOR-2T11F, based in Hot Springs Village, Arkansas. He built the OTISP terrain intelligence platform. He works in multi-domain remote sensing across geological, hydrological, forensic, and impact structure detection use cases. Factual accuracy is non-negotiable. No placeholder data. No mock values.`;
+}
+
+async function send() {
+  const text = inputBox.value.trim();
+  if (!text || !apiKey) return;
+
+  inputBox.value = '';
+  inputBox.style.height = 'auto';
+  sendBtn.disabled = true;
+
+  appendMsg('user', text, false);
+  history.push({ role: 'user', content: text });
+
+  const firstWords = text.replace(/\[Memory[^\]]*\]/g,'').trim().split(/\s+/).slice(0,5).join(' ');
+  if (history.length === 1) {
+    document.getElementById('topbar-title').textContent = firstWords + (firstWords.split(' ').length >= 5 ? '...' : '');
+  }
+
+  showTyping();
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1500,
+        system: buildSystemPrompt(),
+        messages: history
+      })
+    });
+
+    const data = await resp.json();
+    removeTyping();
+
+    if (data.content && data.content[0]) {
+      const reply = data.content[0].text || '';
+      history.push({ role: 'assistant', content: reply });
+      const verbose = currentMode !== 'silent' || reply.length > 500;
+      appendMsg('ai', reply, verbose);
+    } else if (data.error) {
+      appendMsg('ai', 'API error: ' + (data.error.message || 'Unknown error. Check your API key.'), false);
+    } else {
+      appendMsg('ai', 'The engine encountered an unexpected response. Check the API connection.', false);
+    }
+  } catch(err) {
+    removeTyping();
+    appendMsg('ai', 'Connection error: ' + err.message, false);
+  }
+}
+</script>
+</body>
+</html>
